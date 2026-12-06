@@ -13,6 +13,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Unzip source if uploaded as ZIP
+        run: |
+          for z in *.zip; do
+            [ -e "$z" ] && unzip -o "$z"
+          done
+          ls -la
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -27,9 +34,10 @@ jobs:
 
       - name: Find project & Build Debug APK
         run: |
-          SETTINGS_FILE=$(find . -maxdepth 3 \( -name 'settings.gradle.kts' -o -name 'settings.gradle' \) | head -n 1)
+          SETTINGS_FILE=$(find . -maxdepth 4 \( -name 'settings.gradle.kts' -o -name 'settings.gradle' \) | head -n 1)
           if [ -z "$SETTINGS_FILE" ]; then
-            echo "ERROR: settings.gradle(.kts) nebyl v repozitari nalezen."
+            echo "ERROR: settings.gradle(.kts) nebyl nalezen. Soubory v repozitari:"
+            find . -maxdepth 3
             exit 1
           fi
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
